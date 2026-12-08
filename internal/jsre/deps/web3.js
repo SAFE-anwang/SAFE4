@@ -15223,14 +15223,14 @@ module.exports = XMLHttpRequest;
       var uploadMnStates = new Method({
         name: 'uploadMnStates',
         call: 'nodestate_uploadMnStates',
-        params: 4,
+        params: 3,
         inputFormatter: [formatters.inputAddressFormatter, formatters.inputArrayFormatter, formatters.inputArrayFormatter]
       });
 
       var uploadSnStates = new Method({
         name: 'uploadSnStates',
         call: 'nodestate_uploadSnStates',
-        params: 4,
+        params: 3,
         inputFormatter: [formatters.inputAddressFormatter, formatters.inputArrayFormatter, formatters.inputArrayFormatter]
       });
 

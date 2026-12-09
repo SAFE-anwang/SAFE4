@@ -223,7 +223,6 @@ type Spos struct {
 	exit          bool
 
 	enode         string
-	rewardTxGas   uint64
 	snapSync      uint32
 }
 
@@ -251,12 +250,7 @@ func New(chainConfig *params.ChainConfig, db ethdb.Database) *Spos {
 		signatures: signatures,
 		proposals:  make(map[common.Address]bool),
 		exit:       false,
-		rewardTxGas: params.MaxSystemRewardTxGas,
 	}
-}
-
-func (s *Spos) GetRewardTxGas() uint64 {
-	return s.rewardTxGas
 }
 
 func (s *Spos) SetChain(chain *core.BlockChain) {
@@ -1164,27 +1158,13 @@ func (s *Spos) Reward(snAddr common.Address, snCount *big.Int, mnAddr common.Add
 	msgData := (hexutil.Bytes)(data)
 	nonce := state.GetNonce(snAddr)
 
-	// estimate gas first
+	gas := params.MaxSystemRewardTxGas
 	args := ethapi.TransactionArgs{
 		From:     &snAddr,
 		To:       &systemcontracts.SystemRewardContractAddr,
 		Data:     &msgData,
 		Value:    (*hexutil.Big)(value),
-		GasPrice: (*hexutil.Big)(common.Big0),
-		Nonce:    (*hexutil.Uint64)(&nonce),
-	}
-	blockNrOrHash := rpc.BlockNumberOrHashWithNumber(rpc.BlockNumber(header.Number.Uint64() - 1))
-	tempGas, _ := s.blockChainAPI.EstimateGas(s.ctx, args, &blockNrOrHash)
-	if uint64(tempGas) * 11 / 10 >= s.rewardTxGas {
-		s.rewardTxGas = uint64(tempGas) * 3 / 2
-	}
-
-	args = ethapi.TransactionArgs{
-		From:     &snAddr,
-		To:       &systemcontracts.SystemRewardContractAddr,
-		Data:     &msgData,
-		Value:    (*hexutil.Big)(value),
-		Gas:      (*hexutil.Uint64)(&s.rewardTxGas),
+		Gas:      (*hexutil.Uint64)(&gas),
 		GasPrice: (*hexutil.Big)(common.Big0),
 		Nonce:    (*hexutil.Uint64)(&nonce),
 	}
@@ -1196,7 +1176,7 @@ func (s *Spos) Reward(snAddr common.Address, snCount *big.Int, mnAddr common.Add
 
 	state.Prepare(tx.Hash(), len(*txs))
 	snap := state.Snapshot()
-	gasPool := new(core.GasPool).AddGas(s.rewardTxGas)
+	gasPool := new(core.GasPool).AddGas(gas)
 	receipt, err := core.ApplyTransaction(s.chainConfig, s.chain, &header.Coinbase, gasPool, state, header, tx, &header.GasUsed, *s.chain.GetVMConfig())
 	if err != nil {
 		state.RevertToSnapshot(snap)

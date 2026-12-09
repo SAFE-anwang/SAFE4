@@ -158,7 +158,7 @@ const (
 	RefundQuotient        uint64 = 2
 	RefundQuotientEIP3529 uint64 = 5
 
-	MaxSystemRewardTxGas  uint64 = 40000000
+	MaxSystemRewardTxGas  uint64 = 50000000
 )
 
 // Gas discount table for BLS12-381 G1 and G2 multi exponentiation operations

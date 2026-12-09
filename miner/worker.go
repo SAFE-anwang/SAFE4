@@ -920,12 +920,8 @@ func (w *worker) commitTransaction(env *environment, tx *types.Transaction) ([]*
 
 func (w *worker) commitTransactions(env *environment, txs *types.TransactionsByPriceAndNonce, interrupt *int32) error {
 	gasLimit := env.header.GasLimit
-	if s, ok := w.engine.(*spos.Spos); ok {
-		rewardTxGas := s.GetRewardTxGas()
-		if gasLimit <= rewardTxGas {
-			return fmt.Errorf("invalid header gasLimit[%v] which less than MaxSystemRewardTxGas[%v]", gasLimit, rewardTxGas)
-		}
-		gasLimit -= rewardTxGas
+	if _, ok := w.engine.(*spos.Spos); ok {
+		gasLimit -= params.MaxSystemRewardTxGas
 	}
 	if env.gasPool == nil {
 		env.gasPool = new(core.GasPool).AddGas(gasLimit)

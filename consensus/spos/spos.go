@@ -1175,13 +1175,15 @@ func (s *Spos) Reward(snAddr common.Address, snCount *big.Int, mnAddr common.Add
 	}
 
 	state.Prepare(tx.Hash(), len(*txs))
-	snap := state.Snapshot()
+	//snap := state.Snapshot()
 	gasPool := new(core.GasPool).AddGas(gas)
-	receipt, err := core.ApplyTransaction(s.chainConfig, s.chain, &header.Coinbase, gasPool, state, header, tx, &header.GasUsed, *s.chain.GetVMConfig())
-	if err != nil {
-		state.RevertToSnapshot(snap)
-		return err
-	}
+	receipt, _ := core.ApplyTransaction(s.chainConfig, s.chain, &header.Coinbase, gasPool, state, header, tx, &header.GasUsed, *s.chain.GetVMConfig())
+
+	// Note: ignore error, keep generate block always!
+	//if err != nil {
+	//	state.RevertToSnapshot(snap)
+	//	return err
+	//}
 
 	*txs = append(*txs, tx)
 	*receipts = append(*receipts, receipt)
